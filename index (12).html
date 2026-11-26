@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажер «Числівник»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#A432DF; --violet-deep:#8A1FC4; --violet-bright:#9900FF;
+  --lav:#F6E7FE; --lav-2:#F0D8FC; --lav-3:#FBF3FF;
+  --surface:#FFFFFF; --page:#FBF3FF; --text:#1A1320; --muted:#5E4A6B;
+  --line:#E2C6F5; --ok:#1F9563; --ok-bg:#E3F6EC; --bad:#D0325B; --bad-bg:#FDE6EC;
+  --gold:#E2A626; --silver:#9AA3B5; --bronze:#C17A43;
+  --shadow:0 6px 0 rgba(164,50,223,.18);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --violet:#C97BF2; --violet-deep:#B45EE8; --violet-bright:#D49AF7;
+    --lav:#2B1A38; --lav-2:#3A2350; --lav-3:#1E1228;
+    --surface:#24152F; --page:#170D20; --text:#F5ECFB; --muted:#C7B2D6;
+    --line:#4A2E63; --ok:#5FD39C; --ok-bg:#16352A; --bad:#FF7C9C; --bad-bg:#3D1825;
+    --shadow:0 6px 0 rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --violet:#C97BF2; --violet-deep:#B45EE8; --violet-bright:#D49AF7;
+  --lav:#2B1A38; --lav-2:#3A2350; --lav-3:#1E1228;
+  --surface:#24152F; --page:#170D20; --text:#F5ECFB; --muted:#C7B2D6;
+  --line:#4A2E63; --ok:#5FD39C; --ok-bg:#16352A; --bad:#FF7C9C; --bad-bg:#3D1825;
+  --shadow:0 6px 0 rgba(0,0,0,.35); color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--page);color:var(--text);
+  font-family:"Google Sans","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--violet-bright);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 48px}
+
+/* top chrome like the slides */
+.chrome{display:flex;align-items:center;justify-content:space-between;padding:14px 4px 10px}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
+.subject{background:var(--violet);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;margin-left:10px}
+.chrome-r{display:flex;gap:8px;align-items:center}
+.star-count{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;font-weight:700}
+
+/* chevron banner */
+.banner{position:relative;background:var(--violet);color:#fff;border-radius:14px;padding:14px 64px;text-align:center;
+  font-weight:700;font-size:clamp(19px,3.2vw,26px);line-height:1.25;overflow:hidden;margin:4px 0 22px}
+.banner::before,.banner::after{content:"";position:absolute;top:0;bottom:0;width:70px;opacity:.35;
+  background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.55) 10px 18px,transparent 18px 28px)}
+.banner::before{left:0;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}
+.banner::after{right:0;-webkit-mask:linear-gradient(270deg,#000,transparent);mask:linear-gradient(270deg,#000,transparent)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:stretch;margin-bottom:26px}
+.hero-title{background:linear-gradient(140deg,var(--violet-deep),var(--violet) 55%,#C46BF0);color:#fff;border-radius:22px;padding:28px 26px;position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero-title h1{margin:0;font-size:clamp(30px,5.4vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.01em;position:relative}
+.hero-title p{margin:10px 0 0;font-size:16px;opacity:.92;position:relative;max-width:34ch}
+.bignums{position:absolute;inset:0;pointer-events:none;font-weight:800;color:rgba(255,255,255,.13);line-height:1}
+.bignums span{position:absolute}
+.rank-card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.rank-top{display:flex;gap:14px;align-items:center}
+.rank-badge{width:64px;height:64px;flex:none}
+.rank-name{font-size:22px;font-weight:800;line-height:1.15}
+.rank-sub{color:var(--muted);font-size:14px}
+.bar{height:12px;background:var(--lav-2);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--violet);border-radius:999px;transition:width .5s}
+.rank-next{font-size:14px;color:var(--muted)}
+
+/* rubric cards */
+.section-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.rubric{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s}
+.rubric:hover{transform:translateY(-2px)}
+.rubric-head{background:var(--lav);padding:16px 18px;display:flex;gap:14px;align-items:center}
+.rubric-num{font-size:34px;font-weight:800;color:var(--violet);min-width:52px;line-height:1}
+.rubric-title{font-size:19px;font-weight:700;line-height:1.2}
+.rubric-sub{font-size:14px;color:var(--muted)}
+.rubric-body{padding:14px 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rubric-meta{font-size:14px;color:var(--muted)}
+.medal-slot{width:46px;height:46px;flex:none}
+.go{background:var(--violet);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:4px}
+.badge{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:12px;text-align:center;font-size:13px;color:var(--muted)}
+.badge b{display:block;color:var(--text);font-size:15px;margin:6px 0 2px}
+.badge .ico{font-size:30px;filter:grayscale(1);opacity:.45}
+.badge.on{border-style:solid;border-color:var(--violet);background:var(--lav)}
+.badge.on .ico{filter:none;opacity:1}
+.rules{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-top:22px;font-size:15px}
+.rules h3{margin:0 0 8px;font-size:17px}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:3px 0}
+.reset{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:14px}
+
+/* task screen */
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.back{white-space:nowrap;flex:none}
+.back{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+.steps{display:flex;gap:5px;flex:1;min-width:0;max-width:420px;justify-content:flex-end}
+.steps i{flex:1 1 0;max-width:26px;min-width:5px;height:8px;border-radius:999px;background:var(--lav-2);display:block}
+.steps i.done{background:var(--violet)}
+.steps i.cur{background:var(--violet-bright);outline:2px solid var(--violet);outline-offset:1px}
+.qcard{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:22px}
+.qhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.shield{width:46px;height:46px;flex:none}
+.qno{font-size:14px;color:var(--violet);font-weight:700}
+.qtext{font-size:20px;font-weight:700;line-height:1.3;margin:2px 0 0}
+.qnote{color:var(--muted);font-size:15px;margin-top:4px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--lav-3);border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;font-size:17px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--violet)}
+.opt .let{width:34px;height:34px;border-radius:10px;background:var(--lav-2);color:var(--violet);font-weight:800;display:grid;place-items:center;flex:none}
+.opt.sel{border-color:var(--violet);background:var(--lav)}
+.opt.sel .let{background:var(--violet);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}.opt.ok .let{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}.opt.bad .let{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.tokens{display:flex;flex-wrap:wrap;gap:8px;line-height:1;background:var(--lav-3);border:2px solid var(--line);border-radius:16px;padding:16px}
+.tok{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px;font-size:18px}
+.tok.sel{background:var(--violet);border-color:var(--violet);color:#fff}
+.tok.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tok.miss{border-color:var(--ok);border-style:dashed;color:var(--ok);font-weight:700}
+.tok.bad{background:var(--bad);border-color:var(--bad);color:#fff;text-decoration:line-through}
+.tok:disabled{cursor:default}
+.grp{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.punct{font-size:18px;padding:8px 0}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:20px;background:var(--lav-3);border:2px solid var(--line);border-radius:16px;padding:16px}
+.fill input{font:inherit;font-size:19px;border:2px solid var(--violet);border-radius:12px;padding:6px 12px;min-width:190px;max-width:100%;background:var(--surface);color:var(--text)}
+.fill input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fill input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.cue{color:var(--muted);font-size:15px}
+.clockwrap{display:flex;justify-content:center;margin:0 0 16px}
+.clockwrap svg{width:min(210px,60vw);height:auto}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{border:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:16px}
+.btn.primary{background:var(--violet);color:#fff}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--lav);color:var(--violet);border:2px solid var(--line)}
+.btn.ghost:disabled{opacity:.5;cursor:default}
+.attempts{margin-left:auto;font-size:14px;color:var(--muted)}
+
+.hint{margin-top:16px;background:var(--lav);border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.hint .lamp{font-size:22px;line-height:1.2}
+.feedback{margin-top:16px;border-radius:16px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center}
+.feedback.ok{background:var(--ok-bg);color:var(--ok)}
+.feedback.bad{background:var(--bad-bg);color:var(--bad)}
+.feedback .gain{margin-left:auto;display:flex;gap:2px}
+.explain{margin-top:14px;border:2px solid var(--violet);border-radius:18px;overflow:hidden}
+.explain-h{background:var(--violet);color:#fff;font-weight:700;padding:8px 16px;display:flex;align-items:center;gap:8px}
+.explain-b{padding:14px 16px;font-size:16px}
+.explain-b p{margin:0 0 8px}.explain-b p:last-child{margin:0}
+.rule{background:var(--lav);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.rule .n{color:var(--violet);font-weight:800;margin-right:6px}
+.hl{color:var(--violet);font-weight:700}
+.tbl-wrap{overflow-x:auto;margin:6px 0 10px}
+table.dec{border-collapse:collapse;font-size:14px;min-width:420px;width:100%}
+table.dec th,table.dec td{border:1.5px solid var(--line);padding:5px 8px;text-align:center}
+table.dec th{background:var(--violet);color:#fff;font-weight:700}
+table.dec td:first-child{color:var(--violet);font-weight:800;background:var(--lav)}
+
+/* results */
+.result{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
+.result .medal-big{width:120px;height:120px;margin:0 auto 8px}
+.result h2{margin:6px 0 4px;font-size:28px}
+.result .stars-big{font-size:20px;font-weight:700;color:var(--violet);margin:8px 0}
+.newbadges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 4px}
+.newbadges .badge{min-width:150px}
+.result .actions{justify-content:center}
+
+.toast{visibility:hidden;opacity:0;width:max-content;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(140%);background:var(--violet);color:#fff;border-radius:16px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s,opacity .35s,visibility 0s .35s;z-index:20;display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast.show{visibility:visible;opacity:1;transform:translateX(-50%) translateY(0);transition:transform .35s,opacity .35s}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+@media (prefers-reduced-motion: reduce){.confetti{display:none}.toast,.rubric,.bar>i{transition:none}}
+
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .banner{padding:12px 44px}
+  .qcard{padding:16px}
+  .qtext{font-size:18px}
+  .attempts{margin-left:0;width:100%}
+  .subject{display:none}
+  .opt{font-size:16px;padding:10px 12px;gap:10px}
+  .tok{font-size:17px;padding:7px 9px}
+  .fill{font-size:18px}
+  table.dec{min-width:0;font-size:13px}
+  table.dec th,table.dec td{padding:4px 5px}
+  .toast{white-space:normal;text-align:left}
+  .fill input{min-width:0;width:100%}
+  .btn{padding:11px 18px}
+  .hero-title{min-height:180px;padding:22px 20px}
+}
+@media (max-width:380px){
+  .wrap{padding:0 10px 40px}
+  .banner{padding:10px 30px;font-size:18px}
+  .qcard{padding:14px 12px}
+  .qhead{gap:10px}
+  .shield{width:38px;height:38px}
+  .rubric-num{font-size:28px;min-width:40px}
+  .rubric-body{padding:12px 14px}
+  .badges{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chrome">
+    <div class="dots"><i></i><i></i><i></i><span class="subject">українська мова</span></div>
+    <div class="chrome-r"><div class="star-count" id="starCount" aria-label="Зароблені зірки"></div></div>
+  </div>
+  <main id="app"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== ІКОНКИ ===================== */
+const STAR = (fill=true,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="${fill?'#F4B740':'none'}" stroke="${fill?'#D99A1E':'var(--line)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const SHIELD = `<svg class="shield" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C46BF0"/><stop offset="1" stop-color="#8A1FC4"/></linearGradient></defs><path d="M24 3l17 6v13c0 11-7.4 19.5-17 23C14.4 41.5 7 33 7 22V9z" fill="url(#sg)"/><path d="M24 8l12.5 4.4V22c0 8.3-5.3 14.8-12.5 17.8C16.8 36.8 11.5 30.3 11.5 22v-9.6z" fill="#fff" opacity=".22"/><path d="M16.5 23.5l5.3 5.2 10-10.7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function medalSVG(kind,cls='medal-slot'){
+  const c = {gold:['#F7D774','#E2A626','#B97F0E'],silver:['#E7EBF2','#AEB6C6','#7D879A'],bronze:['#F0B98A','#C17A43','#8F5428']}[kind];
+  if(!c) return `<svg class="${cls}" viewBox="0 0 64 64" aria-label="Медаль ще не здобута"><circle cx="32" cy="36" r="20" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="5 5"/><text x="32" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="var(--line)">?</text></svg>`;
+  const label={gold:'Золота медаль',silver:'Срібна медаль',bronze:'Бронзова медаль'}[kind];
+  return `<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="${label}"><path d="M20 2h10l6 16H26z" fill="#A432DF"/><path d="M44 2H34l-6 16h10z" fill="#C46BF0"/><circle cx="32" cy="38" r="21" fill="${c[1]}"/><circle cx="32" cy="38" r="16" fill="${c[0]}" stroke="${c[2]}" stroke-width="2"/><path d="M32 28.5l2.9 5.9 6.4.9-4.6 4.5 1.1 6.4L32 43.2l-5.8 3 1.1-6.4-4.6-4.5 6.4-.9z" fill="${c[2]}"/></svg>`;
+}
+function rankSVG(level){
+  const fills=['#E9D3F8','#D9B2F3','#C98AEE','#B45EE8','#A432DF'];
+  return `<svg class="rank-badge" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l25 9v18c0 16-11 27.5-25 31C18 57.5 7 46 7 30V12z" fill="${fills[level]}"/><text x="32" y="41" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Manrope,sans-serif">${['1','2','3','4','5'][level]}</text></svg>`;
+}
+function clockSVG(h,m){
+  const cx=100,cy=100;
+  let nums='';
+  for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;nums+=`<text x="${cx+70*Math.cos(a)}" y="${cy+70*Math.sin(a)+7}" text-anchor="middle" font-size="19" font-weight="700" fill="var(--text)">${i}</text>`}
+  let ticks='';
+  for(let i=0;i<60;i++){const a=(i*6-90)*Math.PI/180,r1=i%5?84:80;ticks+=`<line x1="${cx+r1*Math.cos(a)}" y1="${cy+r1*Math.sin(a)}" x2="${cx+88*Math.cos(a)}" y2="${cy+88*Math.sin(a)}" stroke="var(--violet)" stroke-width="${i%5?1:2.5}" opacity="${i%5?.5:1}"/>`}
+  const ma=(m*6-90)*Math.PI/180, ha=(((h%12)+m/60)*30-90)*Math.PI/180;
+  const half = m<=30
+    ? `<path d="M100 100 L100 8 A92 92 0 0 1 ${100+92*Math.cos(ma)} ${100+92*Math.sin(ma)} Z" fill="var(--lav-2)"/>`
+    : `<path d="M100 100 L${100+92*Math.cos(ma)} ${100+92*Math.sin(ma)} A92 92 0 0 1 100 8 Z" fill="var(--lav-2)"/>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Годинник показує ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}">
+  <circle cx="100" cy="100" r="94" fill="var(--surface)" stroke="var(--violet)" stroke-width="5"/>${half}${ticks}${nums}
+  <line x1="100" y1="100" x2="${100+46*Math.cos(ha)}" y2="${100+46*Math.sin(ha)}" stroke="var(--text)" stroke-width="7" stroke-linecap="round"/>
+  <line x1="100" y1="100" x2="${100+72*Math.cos(ma)}" y2="${100+72*Math.sin(ma)}" stroke="var(--violet)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="100" cy="100" r="7" fill="var(--violet)"/></svg>`;
+}
+
+/* ===================== ЗАВДАННЯ ===================== */
+/* type: choice | select | fill. Усі пояснення — з презентації «Числівник як частина мови». */
+const R = (n,t)=>`<div class="rule"><span class="n">${n}</span>${t}</div>`;
+const RUBRICS = [
+{
+ id:'search', num:'01', title:'Пошук числівників', sub:'Розпізнаємо числівник серед інших частин мови', badge:'Числошукач',
+ tasks:[
+  {type:'select', q:'Позначте всі числівники в реченні.', note:'Натискайте на слова, щоб їх виділити.',
+   text:'Троє|1 друзів за два|1 дні прочитали сорок|1 сторінок і першими|1 здали звіт .',
+   hint:'Ставте до кожного слова питання «скільки?» або «котрий?». Не забувайте, що числівник може стояти й у непрямому відмінку.',
+   exp:`<p><span class="hl">Числівник</span> — самостійна частина мови, яка означає число, кількість або порядок предметів при лічбі й відповідає на питання <span class="hl">скільки? котрий?</span></p>${R('01','Кількісні числівники означають кількість предметів і відповідають на питання скільки?: <b>троє, два, сорок</b>.')}${R('02','Порядкові числівники означають порядок при лічбі та відповідають на питання котрий?: <b>першими</b> (котрими?).')}`},
+  {type:'choice', q:'У якому рядку ВСІ слова — числівники?',
+   opts:['п’ять, п’ятірка, п’ятий','десятеро, десятий, десять','сотня, сто, сотий','двоє, подвоїти, другий'], a:1,
+   hint:'Слова зі «числовим» коренем можуть бути іменниками (що?) чи дієсловами (що робити?). Перевірте кожне слово питанням.',
+   exp:`<p>Не плутайте числівники з іншими частинами мови:</p>${R('01','Іменники (що?): п’ятірка, <b>сотня</b>, третина, десяток, двійка.')}${R('03','Дієслова (що робити?): <b>подвоїти</b>, роздвоїтися, роздвоїти.')}<p>У правильному рядку: <b>десятеро</b> — збірний, <b>десятий</b> — порядковий, <b>десять</b> — власне кількісний числівник.</p>`},
+  {type:'choice', q:'Числівником НЕ є виділене слово в рядку',
+   opts:['<b>обидва</b> брати','<b>кілька</b> зошитів','<b>учетверо</b> більше','<b>три десятих</b> метра'], a:2,
+   hint:'Одне з цих слів відповідає на питання «як? наскільки?».',
+   exp:`${R('04','Прислівники (як? наскільки?): <b>учетверо</b>, натроє, по-перше.')}<p>А <b>обидва</b> — збірний, <b>кілька</b> — неозначено-кількісний, <b>три десятих</b> — дробовий числівник.</p>`},
+  {type:'select', q:'Позначте всі числівники серед слів.', note:'Слова не пов’язані в речення — перевірте кожне окремо.',
+   text:'одинадцять|1 , одинак , третина , тридцятий|1 , чверть , чимало|1 , четвірка , півтора|1',
+   hint:'Слова на кшталт «багато, мало, чимало» теж бувають числівниками. А от назви частин (що?) — іменники.',
+   exp:`<p>Розряди кількісних числівників:</p>${R('01','Власне кількісні — цілі числа: вісім, десять, <b>одинадцять</b>, сто.')}${R('02','Дробові — кількість частин у складі цілого: дві цілі, три десяті, <b>півтора</b>, півтори.')}${R('04','Неозначено-кількісні — невизначена точно кількість: багато, мало, <b>чимало</b>, кілька.')}<p><b>Тридцятий</b> — порядковий (котрий?). А <b>третина, чверть, четвірка</b> — іменники (що?), <b>одинак</b> — теж іменник.</p>`},
+  {type:'choice', q:'Числівник є в реченні',
+   opts:['Двоповерховий будинок стояв на розі вулиці.','Вони вдвох пішли до бібліотеки.','Учитель поставив Оксані дванадцять балів.','Сотня птахів сіла на поле.'], a:2,
+   hint:'Шукайте слово, до якого можна поставити питання «скільки?» або «котрий?». Прикметник відповідає на питання «який?».',
+   exp:`<p>Не плутайте числівники з іншими частинами мови:</p>${R('01','Іменники (що?): п’ятірка, <b>сотня</b>, третина, десяток.')}${R('02','Прикметники (який?): восьмигодинний, п’ятиповерховий, <b>двоповерховий</b>.')}${R('04','Прислівники (як? наскільки?): учетверо, натроє, по-перше — і так само <b>вдвох</b>.')}<p><b>Дванадцять</b> (скільки?) — власне кількісний числівник.</p>`},
+  {type:'choice', q:'Визначте розряд виділеного числівника: «Над містом пролетіло <b>кількасот</b> птахів».',
+   opts:['власне кількісний','дробовий','збірний','неозначено-кількісний'], a:3,
+   hint:'Чи можна точно сказати, скільки було птахів?',
+   exp:`${R('04','Неозначено-кількісні числівники означають невизначену точно кількість предметів: багато, мало, чимало, кілька, декілька, кільканадцять, <b>кількасот</b>.')}${R('03','Збірні — кількість предметів як одне ціле: четверо, десятеро, двоє, троє, обидва.')}`}
+ ]},
+{
+ id:'agree', num:'02', title:'Узгодження з іменниками', sub:'Два помідори чи два помідора? Півтора чи півтори?', badge:'Майстер узгодження',
+ tasks:[
+  {type:'choice', q:'Правильно поєднано числівник з іменником у рядку',
+   opts:['три стола','чотири олівці','п’ять кілограм','півтора хвилини','троє сестер'], a:1,
+   hint:'Спробуйте підставити «вони» або «їх»: два (вони)…, п’ять (їх)….',
+   exp:`${R('03','З числівниками <b>два (обидва), три, чотири</b> іменники вживаються в <b>Н.в. множини</b>: два (вони) помідори, два (вони) стільці, чотири (вони) вікна.')}${R('04','З числівниками <b>п’ять і більше</b> іменники вживаємо в <b>Р.в. множини</b>: п’ять (їх) кілограмів.')}${R('08','<b>Півтори</b> + іменник жіночого роду в Р.в. однини: півтори піци, півтори доби.')}`},
+  {type:'choice', q:'Збірний числівник ужито ПРАВИЛЬНО в рядку',
+   opts:['троє подруг','четверо ножиць','двоє столів','п’ятеро книжок'], a:1,
+   hint:'Збірні числівники не вживаються з назвами істот жіночого роду та з назвами неістот чоловічого роду.',
+   exp:`<p>Збірні числівники вживаються з іменниками:</p>${R('01','назвами істот чоловічого роду: п’ятеро пекарів, четверо хлопців;')}${R('02','назвами неістот середнього роду: троє імен, четверо вікон;')}${R('03','які позначають парні предмети: троє воріт, <b>четверо ножиць</b>, двоє окулярів;')}${R('04','IV відміни — переважно назвами малят тварин чи птахів: семеро козенят, троє вовченят.')}`},
+  {type:'choice', q:'Правильне словосполучення в рядку',
+   opts:['півтора доби','півтори тижні','півтори доби','півтора дні'], a:2,
+   hint:'Визначте рід іменника: доба — вона, тиждень — він, день — він.',
+   exp:`${R('07','<b>Півтора</b> + іменник чоловічого/середнього роду в Р.в. однини: півтора тижня, півтора дня, півтора місяця.')}${R('08','<b>Півтори</b> + іменник жіночого роду в Р.в. однини: півтори піци, півтори парти, <b>півтори доби</b>.')}`},
+  {type:'choice', q:'Закінчення <b>-і</b> має іменник у рядку',
+   opts:['дві книжк..','три учн..','півтора відр..','чотири сестр..','обидва брат..'], a:1,
+   hint:'Після 2, 3, 4 — Н.в. множини (вони). А після «півтора» — Р.в. однини.',
+   exp:`${R('03','З числівниками два (обидва), три, чотири іменники вживаються в Н.в. множини: три (вони) <b>учні</b>, дві книжки, чотири сестри, обидва брати.')}${R('07','Півтора + іменник чоловічого/середнього роду в Р.в. однини: півтора <b>відра</b>.')}`},
+  {type:'choice', q:'Правильно узгоджено числівник з іменником у реченні',
+   opts:['На подвір’ї стояло два з половиною мішки картоплі.','Ми чекали автобус півтора годин.','До класу прийшло п’ять нових учня.','Для пирога взяли три з половиною кілограмів яблук.','До тіста додали одну другу літрів молока.'], a:0,
+   hint:'Якщо в числівнику є «з половиною», дивіться лише на ціле число.',
+   exp:`${R('09','Якщо до складу числівника входять слова <b>з половиною, з третиною, з чвертю</b>, узгоджуємо іменник із цілим числом: два з половиною шматки, три з половиною грами.')}${R('05','З дробовими числівниками іменники вживаємо в Р.в. однини: одна друга (його) метра — тож <b>однієї другої літра</b>.')}${R('04','З п’ять і більше — Р.в. множини: п’ять (їх) <b>учнів</b>.')}`},
+  {type:'choice', q:'Правильна форма в рядку',
+   opts:['три харків’янина','чотири грузина','два кияни','три осетина'], a:0,
+   hint:'Подивіться, чи зникає суфікс -ин- у множині: кияни, харків’яни… а грузини?',
+   exp:`<p>У Р.в. однини з числівниками два (обидва), три, чотири вживаються іменники, які мають суфікс <span class="hl">-ин-</span>, що випадає в множині:</p>${R('','два киянина (бо кияни), три селянина (бо селяни) — так само <b>три харків’янина</b> (бо харків’яни).')}${R('','Але три грузини (бо грузини), чотири осетини (бо осетини).')}`}
+ ]},
+{
+ id:'time', num:'03', title:'Числівники на позначення часу', sub:'Котра година? Чверть на сьому чи за чверть сьома?', badge:'Хранитель часу',
+ tasks:[
+  {type:'choice', clock:[8,15], q:'Котра година? Оберіть граматично правильну відповідь.',
+   opts:['вісім годин п’ятнадцять хвилин','чверть на дев’яту','п’ятнадцять хвилин дев’ятого','чверть після восьмої'], a:1,
+   hint:'Години називаємо порядковими числівниками (котра?), а 15 хвилин можна замінити словом «чверть».',
+   exp:`${R('01','В українській мові на позначення годин використовуємо <b>порядкові</b> числівники, а на позначення хвилин — <b>кількісні</b>.')}${R('02','15 хвилин можна позначати словом <b>чверть</b>: чверть по шостій, чверть на сьому.')}${R('','Неправильно: п’ятнадцять хвилин десятого. Правильно: п’ятнадцять хвилин на десяту; чверть на десяту.')}`},
+  {type:'choice', clock:[10,40], q:'Котра година? Оберіть граматично правильну відповідь.',
+   opts:['без двадцяти одинадцять','за двадцять хвилин одинадцята','двадцять хвилин до одинадцяти','сорок хвилин після десятої'], a:1,
+   hint:'Після 30 хвилин уживаємо прийменники «до» або «за». Прийменник «без» — не для часу.',
+   exp:`${R('','До 30 хвилин — <b>по, на</b>; після 30 хвилин — <b>до, за</b>: десять (хвилин) до сьомої, за десять (хвилин) сьома.')}${R('','Прийменники у, в, <b>без</b>, <b>після</b>, біля, коло не використовуються на позначення часу.')}${R('','Неправильно: без п’яти хвилин три. Правильно: за п’ять хвилин третя.')}`},
+  {type:'choice', clock:[14,30], q:'Правильними відповідями на запитання «Котра година?» будуть усі, ОКРІМ',
+   opts:['пів на третю','чотирнадцята година тридцять хвилин','половина третьої','друга година тридцять хвилин'], a:2,
+   hint:'Згадайте, як правильно сказати про половину години.',
+   exp:`${R('05','Неправильно: половина дев’ятого. Правильно: <b>пів на дев’яту</b>.')}${R('01','Години — порядкові числівники, хвилини — кількісні: шоста година п’ять хвилин.')}`},
+  {type:'choice', q:'Оберіть правильний прийменник: «Зустрінемося ___ сьомій вечора».',
+   opts:['о','у','біля','після'], a:0,
+   hint:'Лише один із цих прийменників є в переліку тих, що вживаємо на позначення часу.',
+   exp:`${R('','На позначення часу використовуємо такі прийменники: <b>о, об, по, на, до, за, близько</b>.')}${R('','Прийменники у, в, без, після, біля, коло не використовуються на позначення часу.')}`},
+  {type:'choice', q:'Виправте помилку: «Урок починається <b>без п’яти дев’ять</b>». Правильно:',
+   opts:['за п’ять дев’ята','без п’яти дев’ята','п’ять до дев’яти','за п’ять хвилин дев’ять'], a:0,
+   hint:'Потрібні прийменник «за» і порядковий числівник для години.',
+   exp:`${R('02','Неправильно: без п’яти хвилин три. Правильно: <b>за п’ять хвилин третя</b>.')}${R('','Після 30 хвилин — до, за: за десять (хвилин) сьома, десять (хвилин) до сьомої.')}`},
+  {type:'choice', clock:[9,5], q:'Яка відповідь відповідає часу на годиннику?',
+   opts:['п’ять хвилин по дев’ятій','п’ять хвилин на дев’яту','дев’ять годин п’ять хвилин','п’ять хвилин після дев’ятої'], a:0,
+   hint:'«По» — про годину, що вже минула; «на» — про годину, що настає. Яка година на годиннику вже почалася?',
+   exp:`${R('','До 30 хвилин — <b>по, на</b>: п’ять (хвилин) по другій (чотирнадцятій) = п’ять (хвилин) на третю (п’ятнадцяту).')}${R('04','Неправильно: десять хвилин після десятої. Правильно: <b>десять хвилин по десятій</b>.')}${R('01','Неправильно: три години п’ять хвилин. Правильно: третя година п’ять хвилин.')}`}
+ ]},
+{
+ id:'decl', num:'04', title:'Відмінювання числівників', sub:'Сотні, десятки, сорок і сто, порядкові й дробові', badge:'Відмінковий гуру',
+ tasks:[
+  {type:'choice', q:'Правильна форма Р.в. числівника <b>п’ятсот</b>',
+   opts:['п’ятсот','п’ятьохсот','п’ятисот','п’ятистам'], a:2,
+   hint:'Лайфгак: «сот» відмінюється як «міста» — п’яти міст.',
+   exp:`${R('03','У родовому, давальному та місцевому відмінках у числівників 500–900 у першій частині пишемо літеру <b>«и»</b>: п’ятисот, п’ятистам, (у) п’ятистах.')}<div class="tbl-wrap"><table class="dec"><tr><th></th><th>міста</th><th>п’ятсот</th></tr><tr><td>Р.в.</td><td>п’яти міст</td><td>п’ятисот</td></tr><tr><td>Д.в.</td><td>п’яти містам</td><td>п’ятистам</td></tr><tr><td>М.в.</td><td>(на) п’яти містах</td><td>п’ятистах</td></tr></table></div>`},
+  {type:'choice', q:'Правильна форма Ор.в. числівника <b>двісті</b>',
+   opts:['двомстами','двомастами','двохстами','двістьма'], a:1,
+   hint:'Порівняйте: п’ятьма містами — п’ятьмастами.',
+   exp:`<div class="tbl-wrap"><table class="dec"><tr><th></th><th>двісті (200, 300, 400)</th><th>шістсот (500–900)</th></tr><tr><td>Р.в.</td><td>двохсот</td><td>шестисот</td></tr><tr><td>Д.в.</td><td>двомстам</td><td>шестистам</td></tr><tr><td>Зн.в.</td><td>двісті</td><td>шістсот</td></tr><tr><td>Ор.в.</td><td><b>двомастами</b></td><td>шістьмастами (шістьомастами)</td></tr><tr><td>М.в.</td><td>(на) двохстах</td><td>(на) шестистах</td></tr></table></div>${R('01','У числівників 200, 300 та 400 у всіх відмінках лише один варіант написання.')}`},
+  {type:'fill', q:'Поставте числівник у потрібну форму.', before:'Дякуємо', after:'волонтерам.', cue:'(сорок)', answers:['сорока'],
+   hint:'У сорок, дев’яносто, сто в непрямих відмінках (крім Зн.в.) — одне й те саме закінчення.',
+   exp:`${R('01','Числівники <b>сорок, дев’яносто, сто</b> в Р.в., Д.в., М.в. та Ор.в. мають однакове закінчення <b>-а</b>: сорока, дев’яноста, ста (не сорокам).')}`},
+  {type:'choice', q:'Позначте рядок, у якому в усіх числівниках відмінюється тільки ДРУГА частина',
+   opts:['шістдесят, сімдесят, вісімдесят','шістсот, шістдесят, сімдесят','сорок, п’ятдесят, сто','двісті, триста, вісімдесят'], a:0,
+   hint:'Згадайте, як відмінюється «п’ятдесят»: п’ятдесяти, п’ятдесятьма… Перша частина не змінюється.',
+   exp:`${R('02','У десятках (50, 60, 70, 80) відмінюється тільки <b>друга</b> частина (десят). Числівники 60, 70, 80 відмінюємо за зразком «п’ятдесят».')}<p>У сотнях змінюються обидві частини (двохсот, шестисот), а сорок і сто — прості числівники з одним коренем.</p>`},
+  {type:'choice', q:'Неправильною є відмінкова форма в рядку',
+   opts:['Р.в. семисот','Д.в. сімдесятьом','М.в. (на) п’ятидесяти','Ор.в. вісьмома'], a:2,
+   hint:'У якому десятку змінено першу частину?',
+   exp:`${R('02','У десятках відмінюється тільки друга частина: вісімдесяти, п’ятдесятьом (<b>п’ятидесяти — це НЕПРАВИЛЬНО!</b>). Правильно: (на) п’ятдесяти (п’ятдесятьох).')}<div class="tbl-wrap"><table class="dec"><tr><th></th><th>п’ять</th><th>сім</th><th>вісім</th></tr><tr><td>Р.в.</td><td>п’яти (п’ятьох)</td><td>семи (сімох)</td><td>восьми (вісьмох)</td></tr><tr><td>Д.в.</td><td>п’яти (п’ятьом)</td><td>семи (сімом)</td><td>восьми (вісьмом)</td></tr><tr><td>Ор.в.</td><td>п’ятьма (п’ятьома)</td><td>сьома (сімома)</td><td>вісьма (вісьмома)</td></tr></table></div>`},
+  {type:'fill', q:'Поставте числівник у потрібну форму.', before:'Перед', after:'глядачами виступив хор.', cue:'(сто)', answers:['ста'],
+   hint:'Сто в Ор.в. має те саме закінчення, що й у Р.в.',
+   exp:`${R('01','Числівники сорок, дев’яносто, <b>сто</b> в Р.в., Д.в., М.в. та Ор.в. мають однакове закінчення <b>-а</b>: ста.')}<div class="tbl-wrap"><table class="dec"><tr><th></th><th>сто</th></tr><tr><td>Р.в.</td><td>ста</td></tr><tr><td>Д.в.</td><td>ста</td></tr><tr><td>Зн.в.</td><td>сто</td></tr><tr><td>Ор.в.</td><td>ста</td></tr><tr><td>М.в.</td><td>на ста</td></tr></table></div>`},
+  {type:'choice', q:'Правильну відмінкову форму числівника <b>чотириста сімдесят п’ять</b> наведено в рядку',
+   opts:['Р.в. чотирьохсот сімдесяти п’яти','Д.в. чотирьомстам сімдесятьом п’яти','Зн.в. чотирьохсот сімдесят п’ять','М.в. (на) чотирьохстах семидесяти п’яти'], a:0,
+   hint:'Перевірте три речі: чи не змішано паралельні форми, який вигляд має Зн.в. і чи не змінилася перша частина десятка.',
+   exp:`${R('03','Якщо в складному числівнику його частини мають паралельні форми, то вони повинні бути <b>однаковими</b>, змішувати їх не варто: двадцяти п’яти, двадцятьох п’ятьох.')}${R('04','У знахідному відмінку сотні мають тільки форму називного відмінка: чотириста.')}${R('02','У десятках відмінюється тільки друга частина: сімдесяти (не семидесяти).')}`},
+  {type:'fill', q:'Поставте порядковий числівник у Р.в.', before:'Учні', after:'школи взяли участь в олімпіаді.', cue:'(сто сорок третя)', answers:['сто сорок третьої'],
+   hint:'У складених порядкових числівниках змінюється лише одне слово. Яке?',
+   exp:`${R('01','Прості порядкові числівники відмінюються як прикметники: четвертий — четвертого.')}${R('02','У складених (з 2 і більше слів) порядкових числівниках відмінюють тільки <b>останнє</b> слово: сто двадцять восьмий — сто двадцять восьмого.')}`},
+  {type:'choice', q:'Правильна форма Р.в. числівника <b>три п’ятих</b>',
+   opts:['три п’ятих','трьох п’ятих','трьох п’ятого','третіх п’ятих'], a:1,
+   hint:'Чисельник і знаменник відмінюються по-різному.',
+   exp:`${R('03','У дробових числівниках <b>чисельник</b> відмінюється як кількісний числівник, а <b>знаменник</b> — як порядковий: дев’ять десятих — дев’яти десятих.')}`},
+  {type:'choice', q:'Які числівники НЕ відмінюються?',
+   opts:['півтора, півтори, півтораста','сорок, дев’яносто, сто','двісті, триста, чотириста','тисяча, мільйон, мільярд'], a:0,
+   hint:'Ці числівники позначають «одну з половиною» одиницю чи сотню.',
+   exp:`${R('04','Числівники <b>півтора, півтори, півтораста</b> НЕ відмінюються (не півторами).')}<p>Тисяча, мільйон, мільярд відмінюються як іменники: тисячі, тисячею, на тисячі.</p>`},
+  {type:'choice', q:'ПРАВИЛЬНО вжито числівник у місцевому відмінку в реченні',
+   opts:['Виставку розмістили на шестистах квадратних метрах.','Звіт написано на двохсот сторінках.','Пісні звучали на сорокам концертах.','Ішлося про п’ятидесяти учнях.'], a:0,
+   hint:'Пригадайте таблицю: М.в. — (на) двохстах, (на) шестистах, на сорока, (на) п’ятдесяти.',
+   exp:`<div class="tbl-wrap"><table class="dec"><tr><th>Числівник</th><th>М.в.</th></tr><tr><td>двісті</td><td>(на) двохстах</td></tr><tr><td>шістсот</td><td>(на) шестистах</td></tr><tr><td>сорок</td><td>на сорока</td></tr><tr><td>п’ятдесят</td><td>(на) п’ятдесяти (п’ятдесятьох)</td></tr></table></div>${R('03','У Р.в., Д.в. та М.в. у числівників 500–900 у першій частині пишемо «и»: (у) п’ятистах.')}`},
+  {type:'fill', q:'Поставте числівник у потрібну форму.', before:'Бібліотеку поповнили', after:'нових книжок.', cue:'(тисяча, Ор.в.)', answers:['тисячею'],
+   hint:'Тисяча відмінюється як іменник жіночого роду (як «каша», «миша»).',
+   exp:`<div class="tbl-wrap"><table class="dec"><tr><th></th><th>тисяча / тисячі</th></tr><tr><td>Р.в.</td><td>тисячі / тисяч</td></tr><tr><td>Д.в.</td><td>тисячі / тисячам</td></tr><tr><td>Зн.в.</td><td>тисячу / тисячі</td></tr><tr><td>Ор.в.</td><td><b>тисячею</b> / тисячами</td></tr><tr><td>М.в.</td><td>на тисячі / на тисячах</td></tr></table></div>${R('10','З числівниками тисяча, мільйон, мільярд іменники незмінно вживаємо в Р.в. множини: тисяча піц, тисячею піц.')}`}
+ ]}
+];
+
+/* ===================== НАГОРОДИ ===================== */
+const RANKS = [
+  {min:0,  name:'Новачок лічби'},
+  {min:20, name:'Учень-рахівник'},
+  {min:45, name:'Знавець числівника'},
+  {min:70, name:'Майстер числівника'},
+  {min:85, name:'Легенда числівника'}
+];
+const MAX_STARS = RUBRICS.reduce((s,r)=>s+r.tasks.length*3,0);
+const ACH = [
+  {id:'first', ico:'🌱', name:'Перший крок', d:'Виконати перше завдання'},
+  {id:'streak5', ico:'🔥', name:'Серія п’яти', d:'5 правильних відповідей поспіль з першої спроби'},
+  {id:'nohint', ico:'🧠', name:'Без підказок', d:'Пройти рубрику, жодного разу не відкривши підказку'},
+  {id:'perfect', ico:'💎', name:'Бездоганно', d:'Отримати всі зірки в одній рубриці'},
+  {id:'all4', ico:'🗺️', name:'Повне коло', d:'Пройти всі чотири рубрики'},
+  {id:'gold4', ico:'👑', name:'Золота колекція', d:'Здобути чотири золоті медалі'}
+];
+
+const KEY='chyslivnyk-trainer-v1';
+let S = {best:{}, done:{}, ach:{}, streak:0};
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const rubricStars = r => (S.best[r.id]||[]).reduce((a,b)=>a+(b||0),0);
+const totalStars = () => RUBRICS.reduce((s,r)=>s+rubricStars(r),0);
+function medalFor(r){
+  if(!S.done[r.id]) return null;
+  const p = rubricStars(r)/(r.tasks.length*3);
+  return p>=.9?'gold':p>=.7?'silver':p>=.4?'bronze':null;
+}
+function rankIdx(t){let i=0;RANKS.forEach((r,k)=>{if(t>=r.min)i=k});return i}
+
+/* ===================== UI ===================== */
+const app=document.getElementById('app');
+const LET=['А','Б','В','Г','Д'];
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function updateStarCount(){document.getElementById('starCount').innerHTML=`${STAR(true,18)} ${totalStars()} / ${MAX_STARS}`}
+
+function toast(html){const t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.createElement('div');c.className='confetti';
+  const cols=['#A432DF','#C46BF0','#F4B740','#F0D8FC','#9900FF','#28C840'];
+  for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%cols.length];p.style.animationDelay=(Math.random()*.6)+'s';p.style.animationDuration=(1.4+Math.random())+'s';c.appendChild(p)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3200);
+}
+function unlock(id){
+  if(S.ach[id]) return false;
+  S.ach[id]=true; save();
+  const a=ACH.find(x=>x.id===id);
+  toast(`<span style="font-size:22px">${a.ico}</span> Нова відзнака: ${a.name}`);
+  return true;
+}
+
+function home(){
+  updateStarCount();
+  const t=totalStars(), ri=rankIdx(t), next=RANKS[ri+1];
+  const prevMin=RANKS[ri].min, pct= next? ((t-prevMin)/(next.min-prevMin))*100 : 100;
+  app.innerHTML=`
+  <section class="hero">
+    <div class="hero-title">
+      <div class="bignums"><span style="font-size:150px;right:-6px;top:-24px">7</span><span style="font-size:64px;right:96px;top:8px">½</span></div>
+      <h1>Числівник як самостійна частина мови</h1>
+      <p>Тренажер: 30 завдань у чотирьох рубриках. Обирайте будь-яку й починайте.</p>
+    </div>
+    <div class="rank-card">
+      <div class="rank-top">${rankSVG(ri)}<div><div class="rank-sub">Ваше звання</div><div class="rank-name">${RANKS[ri].name}</div></div></div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="rank-next">${next?`Ще ${next.min-t} ${plural(next.min-t,'зірка','зірки','зірок')} до звання «${next.name}»`:'Найвище звання здобуто!'}</div>
+      <div class="rank-next">${STAR(true,16)} ${t} із ${MAX_STARS} зірок</div>
+    </div>
+  </section>
+  <div class="banner">Оберіть рубрику</div>
+  <div class="grid">${RUBRICS.map(r=>{
+    const m=medalFor(r), st=rubricStars(r), max=r.tasks.length*3;
+    return `<button class="rubric" data-r="${r.id}">
+      <div class="rubric-head"><div class="rubric-num">${r.num}</div><div><div class="rubric-title">${r.title}</div><div class="rubric-sub">${r.sub}</div></div></div>
+      <div class="rubric-body">
+        <div>${medalSVG(m)}</div>
+        <div style="flex:1"><div style="font-weight:700">${r.tasks.length} ${plural(r.tasks.length,'завдання','завдання','завдань')}</div><div class="rubric-meta">${S.done[r.id]?`Найкраще: ${st} / ${max} ${STAR(true,14)}`:'Ще не пройдено'}</div></div>
+        <span class="go">${S.done[r.id]?'Ще раз':'Почати'}</span>
+      </div></button>`}).join('')}</div>
+  <div class="section-h" style="margin-top:28px">${SHIELD.replace('class="shield"','class="shield" style="width:32px;height:32px"')}Відзнаки</div>
+  <div class="badges">${ACH.map(a=>`<div class="badge ${S.ach[a.id]?'on':''}"><div class="ico">${a.ico}</div><b>${a.name}</b>${a.d}</div>`).join('')}</div>
+  <div class="rules"><h3>Як заробити нагороди</h3><ul>
+    <li>${STAR()}${STAR()}${STAR()} — правильно з першої спроби без підказки.</li>
+    <li>${STAR()}${STAR()}${STAR(false)} — правильно з першої спроби, але з підказкою.</li>
+    <li>${STAR()}${STAR(false)}${STAR(false)} — правильно з другої спроби.</li>
+    <li>Після двох помилок завдання зараховується без зірок, але ви побачите правильну відповідь і пояснення.</li>
+    <li>Медаль за рубрику: золота — від 90% зірок, срібна — від 70%, бронзова — від 40%. Зберігається ваш найкращий результат.</li>
+  </ul><button class="reset" id="reset">Скинути весь прогрес</button></div>`;
+  app.querySelectorAll('.rubric').forEach(b=>b.onclick=()=>start(b.dataset.r));
+  document.getElementById('reset').onclick=()=>{if(confirm('Скинути всі зірки, медалі й відзнаки?')){S={best:{},done:{},ach:{},streak:0};save();home()}};
+  window.scrollTo(0,0);
+}
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1==1)return a;return c}
+
+/* ---- run state ---- */
+let run=null;
+function start(id){
+  const r=RUBRICS.find(x=>x.id===id);
+  run={r, i:0, stars:[], hintsUsed:0, newAch:[]};
+  showTask();
+}
+function parseTokens(text){
+  return text.split(' ').map(w=>{const [t,f]=w.split('|');return {t,num:f==='1',p:/^[.,!?;:]$/.test(t)}});
+}
+function norm(s){return s.toLowerCase().replace(/['`ʼ‘]/g,'’').replace(/\s+/g,' ').trim()}
+
+function showTask(){
+  updateStarCount();
+  const r=run.r, task=r.tasks[run.i];
+  const st={tries:0, hint:false, locked:false, sel:null, selSet:new Set()};
+  run.st=st;
+  let body='';
+  if(task.type==='choice'){
+    body=`<div class="opts" role="radiogroup">${task.opts.map((o,k)=>`<button class="opt" role="radio" aria-checked="false" data-k="${k}"><span class="let">${LET[k]}</span><span>${o}</span></button>`).join('')}</div>`;
+  }else if(task.type==='select'){
+    task._tok=parseTokens(task.text);
+    const nx=task._tok;let h='';
+    nx.forEach((w,k)=>{if(w.p)return;let tail='';let j=k+1;while(j<nx.length&&nx[j].p){tail+=`<span class="punct">${nx[j].t}</span>`;j++}
+      h+=`<span class="grp"><button class="tok" aria-pressed="false" data-k="${k}">${w.t}</button>${tail}</span>`});
+    body=`<div class="tokens">${h}</div>`;
+  }else{
+    body=`<div class="fill"><span>${task.before}</span><input id="fillIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ваша відповідь"><span>${task.after}</span><span class="cue">${task.cue}</span></div>`;
+  }
+  app.innerHTML=`
+  <div class="task-top">
+    <button class="back" id="back">← До рубрик</button>
+    <div class="steps" aria-label="Прогрес">${r.tasks.map((_,k)=>`<i class="${k<run.i?'done':k===run.i?'cur':''}"></i>`).join('')}</div>
+  </div>
+  <div class="banner">${r.title}</div>
+  <div class="qcard">
+    ${task.clock?`<div class="clockwrap">${clockSVG(task.clock[0],task.clock[1])}</div>`:''}
+    <div class="qhead">${SHIELD}<div><div class="qno">Завдання ${run.i+1} з ${r.tasks.length}</div><p class="qtext">${task.q}</p>${task.note?`<div class="qnote">${task.note}</div>`:''}</div></div>
+    ${body}
+    <div class="actions">
+      <button class="btn primary" id="check" disabled>Перевірити</button>
+      <button class="btn ghost" id="hintBtn">💡 Підказка</button>
+      <span class="attempts" id="att">Спроба 1 з 2</span>
+    </div>
+    <div id="hintBox"></div>
+    <div id="fb"></div>
+  </div>`;
+  document.getElementById('back').onclick=()=>{if(confirm('Вийти з рубрики? Результат цього проходження не збережеться.'))home()};
+  const check=document.getElementById('check');
+  document.getElementById('hintBtn').onclick=e=>{
+    if(st.hint) return; st.hint=true; run.hintsUsed++;
+    e.currentTarget.disabled=true;
+    document.getElementById('hintBox').innerHTML=`<div class="hint"><span class="lamp">💡</span><div>${task.hint}</div></div>`;
+  };
+  if(task.type==='choice'){
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(st.locked) return;
+      app.querySelectorAll('.opt').forEach(x=>{x.classList.remove('sel','bad');x.setAttribute('aria-checked','false')});
+      b.classList.add('sel');b.setAttribute('aria-checked','true');st.sel=+b.dataset.k;check.disabled=false;
+    });
+  }else if(task.type==='select'){
+    app.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{
+      if(st.locked) return;
+      app.querySelectorAll('.tok.bad').forEach(x=>x.classList.remove('bad'));
+      const k=+b.dataset.k;
+      if(st.selSet.has(k)){st.selSet.delete(k);b.classList.remove('sel');b.setAttribute('aria-pressed','false')}
+      else{st.selSet.add(k);b.classList.add('sel');b.setAttribute('aria-pressed','true')}
+      check.disabled=st.selSet.size===0;
+    });
+  }else{
+    const inp=document.getElementById('fillIn');
+    inp.oninput=()=>{inp.classList.remove('bad');check.disabled=!inp.value.trim()};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!check.disabled)check.click()};
+    setTimeout(()=>inp.focus(),50);
+  }
+  check.onclick=()=>evaluate(task);
+  window.scrollTo(0,0);
+}
+
+function evaluate(task){
+  const st=run.st; if(st.locked) return;
+  st.tries++;
+  let correct=false;
+  if(task.type==='choice') correct = st.sel===task.a;
+  else if(task.type==='select'){
+    const want=new Set(task._tok.map((w,k)=>w.num?k:null).filter(k=>k!==null));
+    correct = want.size===st.selSet.size && [...want].every(k=>st.selSet.has(k));
+  } else correct = task.answers.some(a=>norm(a)===norm(document.getElementById('fillIn').value));
+
+  const fb=document.getElementById('fb');
+  if(!correct && st.tries<2){
+    // позначаємо помилку і даємо ще спробу
+    if(task.type==='choice'){const b=app.querySelector(`.opt[data-k="${st.sel}"]`);b.classList.remove('sel');b.classList.add('bad');st.sel=null;document.getElementById('check').disabled=true}
+    else if(task.type==='select'){
+      app.querySelectorAll('.tok').forEach(b=>{const k=+b.dataset.k;if(st.selSet.has(k)&&!task._tok[k].num){b.classList.add('bad')}});
+    } else document.getElementById('fillIn').classList.add('bad');
+    fb.innerHTML=`<div class="feedback bad">✗ ${task.type==='select'?'Не зовсім: щось зайве або чогось бракує. Перекреслені слова — не числівники.':'Неправильно.'} Спробуйте ще раз${st.hint?'':' — можна відкрити підказку'}.</div>`;
+    document.getElementById('att').textContent='Спроба 2 з 2';
+    run.S_streakBroken=true; S.streak=0;
+    return;
+  }
+  st.locked=true;
+  let stars = correct ? (st.tries===1 ? (st.hint?2:3) : 1) : 0;
+  run.stars[run.i]=stars;
+  if(correct && st.tries===1){S.streak=(S.streak||0)+1}else S.streak=0;
+  // показати правильні відповіді
+  if(task.type==='choice'){
+    app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;b.classList.remove('sel');if(k===task.a)b.classList.add('ok');else if(k===st.sel)b.classList.add('bad')});
+  }else if(task.type==='select'){
+    app.querySelectorAll('.tok').forEach(b=>{b.disabled=true;const k=+b.dataset.k,w=task._tok[k];b.classList.remove('sel','bad');
+      if(w.num&&st.selSet.has(k))b.classList.add('ok');else if(w.num)b.classList.add('miss');else if(st.selSet.has(k))b.classList.add('bad')});
+  }else{
+    const inp=document.getElementById('fillIn');inp.disabled=true;inp.classList.remove('bad');inp.classList.add(correct?'ok':'bad');
+  }
+  document.getElementById('hintBtn').disabled=true;
+  const msg = correct ? (stars===3?'Чудово! Правильно з першої спроби.':stars===2?'Правильно! Підказка знадобилася.':'Правильно з другої спроби.')
+                      : (task.type==='fill'?`Правильна відповідь: «${esc(task.answers[0])}».`:'Правильну відповідь позначено зеленим.');
+  fb.innerHTML=`<div class="feedback ${correct?'ok':'bad'}">${correct?'✓':'✗'} ${msg}<span class="gain">${STAR(stars>=1)}${STAR(stars>=2)}${STAR(stars>=3)}</span></div>
+   <div class="explain"><div class="explain-h">📘 Пояснення</div><div class="explain-b">${task.exp}</div></div>
+   <div class="actions"><button class="btn primary" id="next">${run.i<run.r.tasks.length-1?'Наступне завдання':'Завершити рубрику'}</button></div>`;
+  const att=document.getElementById('att'); att.textContent='';
+  document.getElementById('check').style.display='none';
+  // відзнаки під час проходження
+  if(unlock('first')) run.newAch.push('first');
+  if(S.streak>=5 && unlock('streak5')) run.newAch.push('streak5');
+  save();
+  const nx=document.getElementById('next'); nx.onclick=()=>{run.i++; run.i<run.r.tasks.length?showTask():finish()};
+  nx.focus({preventScroll:true});
+  fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+
+function finish(){
+  const r=run.r, max=r.tasks.length*3;
+  const got=run.stars.reduce((a,b)=>a+b,0);
+  const prevMedal=medalFor(r);
+  const best=S.best[r.id]||[];
+  S.best[r.id]=r.tasks.map((_,k)=>Math.max(best[k]||0,run.stars[k]||0));
+  S.done[r.id]=true;
+  const medal=medalFor(r);
+  if(run.hintsUsed===0 && unlock('nohint')) run.newAch.push('nohint');
+  if(got===max && unlock('perfect')) run.newAch.push('perfect');
+  if(RUBRICS.every(x=>S.done[x.id]) && unlock('all4')) run.newAch.push('all4');
+  if(RUBRICS.every(x=>medalFor(x)==='gold') && unlock('gold4')) run.newAch.push('gold4');
+  save(); updateStarCount();
+  const runPct=got/max;
+  const runMedal=runPct>=.9?'gold':runPct>=.7?'silver':runPct>=.4?'bronze':null;
+  const title = runMedal==='gold'?'Блискуче!':runMedal==='silver'?'Дуже добре!':runMedal==='bronze'?'Непогано!':'Варто повторити';
+  const medalName={gold:'золоту',silver:'срібну',bronze:'бронзову'};
+  app.innerHTML=`
+  <div class="banner">${r.title}: результат</div>
+  <div class="result">
+    ${medalSVG(runMedal,'medal-big')}
+    <h2>${title}</h2>
+    <div class="stars-big">${STAR(true,22)} ${got} із ${max} зірок</div>
+    <p>${runMedal?`Ви здобули ${medalName[runMedal]} медаль «${r.badge}».`:'Для бронзової медалі потрібно щонайменше 40% зірок. Перечитайте пояснення й спробуйте ще раз.'}
+    ${medal && medal!==runMedal?`<br>Ваш найкращий результат у рубриці — ${medalName[medal]} медаль.`:''}</p>
+    ${run.newAch.length?`<div class="section-h" style="justify-content:center;margin-top:18px">Нові відзнаки</div><div class="newbadges">${run.newAch.map(id=>{const a=ACH.find(x=>x.id===id);return `<div class="badge on"><div class="ico">${a.ico}</div><b>${a.name}</b>${a.d}</div>`}).join('')}</div>`:''}
+    <div class="actions"><button class="btn ghost" id="again">Пройти ще раз</button><button class="btn primary" id="toHome">До рубрик</button></div>
+  </div>`;
+  document.getElementById('again').onclick=()=>start(r.id);
+  document.getElementById('toHome').onclick=home;
+  if(runMedal) confetti();
+  window.scrollTo(0,0);
+}
+
+home();
+</script>
+</body>
+</html>
